@@ -39,7 +39,7 @@ Para ler as decisões por tema:
 
 | Ferramenta | Papel |
 |---|---|
-| **Claude Code** (modelo Claude Opus 5.5) | Ferramenta principal. Leu o `git log` completo (163 commits), os diffs, os rastros e o código do HEAD. Conduziu o trabalho **em formato de entrevista**, perguntando antes de decidir qualquer ponto dúbio. Redigiu as ADRs, o índice, o HLD, o C4 e este README. Também escreveu os scripts de verificação. |
+| **Claude Code** (modelo Claude Opus 5.5) | Ferramenta principal. Leu o `git log` completo (163 commits), os diffs, os rastros e o código do HEAD. Conduziu o trabalho **em formato de entrevista**, perguntando antes de decidir qualquer ponto dúbio. Redigiu as ADRs, o índice, o HLD, o C4 e a estrutura principal deste README. Também desenvolveu os scripts de verificação. |
 | **Plugin `project-analizer` do professor** ([devfullcycle/claude-mkt-place](https://github.com/devfullcycle/claude-mkt-place)), agente `architectural-analyzer` (modelo Sonnet, como define o plugin) | Segunda opinião independente sobre a arquitetura do HEAD, usada como contraprova para o HLD e o C4. Conferi cada afirmação dele contra o código. Ele acertou um ponto que corrigiu um erro da IA principal e errou outro (veja a seção de erros). |
 
 Apoio sem IA: **Docker** (imagem `eclipse-temurin:21-jre`) para rodar o `plantuml.jar` **oficial** (release 1.2026.10) com o mesmo `-checkonly` do avaliador, já que a máquina não tem Java, e `git`/`bash`/`python3` para as verificações mecânicas.
