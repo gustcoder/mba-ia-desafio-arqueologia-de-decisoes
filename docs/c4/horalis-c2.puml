@@ -1,0 +1,52 @@
+@startuml horalis-c2
+' C4 nível 2 (Containers): Horalis como está no HEAD (ver docs/HLD.md, seção 2)
+' Tecnologias conferidas no código e no docker-compose.yml. Pelos rastros mais recentes (2021-2022),
+' em produção o banco roda no RDS, o Redis no ElastiCache e os anexos num bucket S3, com a aplicação
+' em duas instâncias atrás de um balanceador (ADR-011). Essa topologia não é verificável no repositório.
+!include <C4/C4_Container>
+
+title Horalis - C2: Diagrama de Containers (estado atual)
+
+Person(equipe, "Equipe da clínica", "Recepção, profissionais e admin.")
+Person(paciente, "Paciente", "Usa o app e recebe lembretes.")
+
+System_Ext(app_mobile, "App do paciente", "Aplicativo móvel; cliente da API v1. Fora deste repositório.")
+System_Ext(whatsapp, "WhatsApp Cloud API (Meta)", "Mensagens por template.")
+System_Ext(twilio, "Twilio", "SMS.")
+System_Ext(sentry, "Sentry", "Monitoramento de erros.")
+
+System_Boundary(horalis, "Horalis") {
+    Container(web, "Servidor web", "nginx 1.27", "Termina o HTTP, serve public/ e repassa PHP ao PHP-FPM. Gzip.")
+    Container(app, "Aplicação web", "PHP 8.2, Laravel 10, PHP-FPM", "Monólito: painel Blade para a equipe e API REST /api/v1 (Sanctum) para o app. Tenancy por tenant_id com escopo global.")
+    Container(scheduler, "Scheduler", "PHP 8.2, Laravel 10 (schedule:work)", "A cada 10 min roda lembretes:enfileirar: seleciona agendamentos das próximas 24h por clínica e enfileira um job por lembrete.")
+    Container(worker, "Worker", "PHP 8.2, Laravel 10 (queue:work redis)", "Consome as filas notificacoes e default; envia lembretes pela cadeia WhatsApp -> SMS.")
+    ContainerDb(db, "Banco de dados", "PostgreSQL 16", "Schema único (public) com tenant_id; CPF e notas clínicas criptografados por campo.")
+    ContainerQueue(redis, "Redis", "Redis 7", "Fila de jobs (notificacoes, default), cache/travas de enfileiramento e sessões do painel.")
+    ContainerDb(storage, "Armazenamento de anexos", "Object storage compatível com S3", "Bucket privado horalis-anexos; arquivos por tenant/agendamento.")
+}
+
+Rel(equipe, web, "Usa o painel", "HTTPS, HTML")
+Rel(equipe, storage, "Baixa anexos por URL pré-assinada (10 min)", "HTTPS")
+Rel(paciente, app_mobile, "Usa")
+Rel(app_mobile, web, "Chama a API", "HTTPS, REST/JSON /api/v1, Bearer token")
+Rel(web, app, "Encaminha requisições PHP", "FastCGI, TCP 9000")
+
+Rel(app, db, "Lê e grava dados das clínicas", "SQL, PDO pgsql, TCP 5432")
+Rel(app, redis, "Sessões e cache", "RESP, Predis, TCP 6379")
+Rel(app, storage, "Grava anexos e assina URLs temporárias", "HTTPS, API S3 (Flysystem)")
+
+Rel(scheduler, db, "Lê agendamentos e clínicas", "SQL, PDO pgsql")
+Rel(scheduler, redis, "Trava por agendamento e enfileira EnviarLembreteAgendamento", "RESP, Predis")
+Rel(worker, redis, "Consome jobs da fila notificacoes", "RESP, Predis")
+Rel(worker, db, "Lê o agendamento e grava lembrete_enviado_em", "SQL, PDO pgsql")
+Rel(worker, whatsapp, "Envia lembrete (template)", "HTTPS, Graph API")
+Rel(worker, twilio, "Envia SMS (fallback)", "HTTPS, REST")
+
+Rel(app, sentry, "Reporta exceções", "HTTPS, SDK")
+Rel(worker, sentry, "Reporta exceções", "HTTPS, SDK")
+
+Rel(whatsapp, paciente, "Entrega o lembrete", "WhatsApp")
+Rel(twilio, paciente, "Entrega o lembrete", "SMS")
+
+SHOW_LEGEND()
+@enduml
