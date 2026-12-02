@@ -55,7 +55,7 @@ Apoio sem IA: **Docker** (imagem `eclipse-temurin:21-jre`) para rodar o `plantum
 5. **Mapa de candidatos.** Com ajuda do Claude, foi realizado o cruzamento de commit × rastro × código em uma tabela de decisões candidatas, cada uma com a data provável, a janela (do primeiro registro ao último commit que a implementa) e o tipo de evidência.
 6. **Entrevista.** Antes de escrever, respondi às perguntas da IA sobre os pontos em que as fontes não decidiam sozinhas (tabela abaixo).
 7. **ADRs.** Defini a escrita em ordem cronológica, para condizer com a "reconstrução do mistério". Cada ADR teve seus hashs verificados spor script (`git cat-file -e`) e todo caminho citado (`git log main -- <caminho>`).
-8. **Contraprova com o plugin.** Optei por instalar como complemento o plugin `architectural-analyzer` para "confrontar" o relatório dele com o código e com as minhas ADRs.
+8. **Contraprova com o plugin.** Optei por usar como complemento o agente `architectural-analyzer` do plugin `project-analizer` (sem instalar o plugin: o prompt do agente foi lido do repositório do professor e executado como subagente do Claude Code) para "confrontar" o relatório dele com o código e com as minhas ADRs.
 9. **Índice.** Como recurso segui a sugestão do Clauade de montar a linha do tempo, o grafo Mermaid e os candidatos descartados. Um script confere que cada seta do Mermaid corresponde a uma relação declarada nos metadados e vice-versa (14 relações, 14 setas).
 10. **HLD.** Foi construído a partir do HEAD, linkando só as ADRs **vigentes**. Os problemas que encontrei foram registrados na seção de riscos, sem mexer no código (restrição 3).
 11. **C4.** Compilei com o `-checkonly` do avaliador (código de saída 0) e renderizei em PNG para conferir a legibilidade.
@@ -77,7 +77,7 @@ Apoio sem IA: **Docker** (imagem `eclipse-temurin:21-jre`) para rodar o `plantum
 
 ## 💬 Prompts
 
-### 1. Prompt de abertura (escrito por mim)
+### 1. Prompt de abertura (escrito por mim, revisado para este README)
 
 Com ele defini o método: o enunciado como spec, as restrições como prioridade e a entrevista como forma de trabalho, para a IA não preencher lacunas sozinha.
 
@@ -88,7 +88,7 @@ Faça o processo em formato de entrevista. Quaisquer dúvidas ou informações d
 
 > O `context/intent/spec.md` eram instruções locais estruturadas (famigerado POPAF) dos objetivos do desafio, mantida fora do versionamento (em `.git/info/exclude`) para não alterar nada fora das pastas permitidas.
 
-### 2. Pedido de uso do plugin (escrito por mim, numa resposta da entrevista)
+### 2. Pedido de uso do plugin (escrito por mim numa resposta da entrevista, revisado para este README)
 
 ```text
 A ferramenta principal é o Claude Code, mas gostaria de usar também algum plugin do professor para enriquecer
