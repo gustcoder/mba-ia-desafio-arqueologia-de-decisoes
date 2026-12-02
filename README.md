@@ -1,3 +1,9 @@
+# 🚀 Desafio MBA Engenharia de Software com IA - Full Cycle
+
+![Status](https://img.shields.io/badge/Status-Concluido-green?style=for-the-badge&logo=github)
+![IA](https://img.shields.io/badge/Focus-AI%20Engineering-blueviolet?style=for-the-badge&logo=openai)
+![FullCycle](https://img.shields.io/badge/School-FullCycle-yellow?style=for-the-badge)
+
 # Arqueologia de Decisões: a Horalis reconstruída com IA
 
 Este repositório é o meu fork do desafio **Arqueologia de Decisões** (módulo *Design Docs com IA*). Reconstruí as decisões arquiteturais da Horalis entre 2019 e 2025 e o retrato da arquitetura de hoje, a partir do código, do histórico do git e dos rastros (`contexto/`, `docs/ARQUITETURA.md`, `docs/postmortems/`). A regra foi não inventar nada: o que as fontes não provam ficou marcado como **`Needs Input`**.
@@ -40,18 +46,18 @@ Apoio sem IA: **Docker** (imagem `eclipse-temurin:21-jre`) para rodar o `plantum
 
 ---
 
-## 🧭 Como organizei a investigação
+## 🧭 Como orquestrei a investigação usando o Claude + Plugin `architectural-analyzer`
 
-1. **Regras primeiro.** Li o enunciado inteiro e transformei os critérios de aceite num checklist: faixa de 8 a 16 ADRs, numeração por data, `git cat-file -e`, `git log main -- <caminho>`, `-checkonly` e a restrição de arquivos. Logo nessa etapa apareceu um problema: o `.gitignore` tinha uma alteração local (`.specs`) que violaria a restrição. Eu a reverti e passei a ignorar a pasta só localmente, em `.git/info/exclude`.
-2. **Rastros, na ordem que a Camila pediu.** Li `contexto/LEIA-ME.md`, depois `docs/ARQUITETURA.md` (2019), o postmortem de 2022, as duas atas, o e-mail da DPO e os dois canais do Slack.
+1. **Regras primeiro.** Li o enunciado inteiro e converti os critérios para uma Spec organizada em tópicos e com um checklist: faixa de 8 a 16 ADRs, numeração por data, `git cat-file -e`, `git log main -- <caminho>`, `-checkonly` e a restrição de arquivos. Nessa etapa rolou um problema: o `.gitignore` tinha uma alteração local (pasta `context/intent`) que violaria a restrição (eu costumo criar esta estrutura inicial para promptar de forma mais estruturada, usando o framework ContextMesh). Daí fiz o revert e passei a ignorar a pasta só localmente, em `.git/info/exclude`.
+2. **Rastros, na ordem que a TL pediu.** Li `contexto/LEIA-ME.md`, depois `docs/ARQUITETURA.md` (2019), o postmortem (onde eu trabalho também chamamos de "Incident Report") de 2022, as duas atas, o e-mail da DPO e os canais do Slack.
 3. **Histórico completo.** `git log --reverse` com data e autor, os corpos de commit (quase todos vazios: o histórico diz o quê e quando, mas não o porquê) e `git show --stat` dos commits-chave. Para os arquivos que já não existem, usei `git show <hash>:<arquivo>`.
 4. **Código do HEAD.** Rotas, middlewares, tenancy, lembretes, jobs, comandos, models, configuração, `docker-compose.yml`, `Dockerfile` e migrations, para separar o que **existe hoje** do que só existiu no passado.
-5. **Mapa de candidatos.** Cruzei commit × rastro × código numa tabela de decisões candidatas, cada uma com a data provável, a janela (do primeiro registro ao último commit que a implementa) e o tipo de evidência do porquê.
+5. **Mapa de candidatos.** Com ajuda do Claude, foi realizado o cruzamento de commit × rastro × código em uma tabela de decisões candidatas, cada uma com a data provável, a janela (do primeiro registro ao último commit que a implementa) e o tipo de evidência.
 6. **Entrevista.** Antes de escrever, respondi às perguntas da IA sobre os pontos em que as fontes não decidiam sozinhas (tabela abaixo).
-7. **ADRs.** Escrevi em ordem cronológica. Cada ADR passou por um script que verifica todo hash (`git cat-file -e`) e todo caminho citado (`git log main -- <caminho>`).
-8. **Contraprova com o plugin.** Rodei o `architectural-analyzer` em paralelo, enquanto as ADRs eram escritas, e confrontei o relatório dele com o código e com as minhas ADRs.
-9. **Índice.** Montei a linha do tempo, o grafo Mermaid e os candidatos descartados. Um script confere que cada seta do Mermaid corresponde a uma relação declarada nos metadados e vice-versa (14 relações, 14 setas).
-10. **HLD.** Escrevi a partir do HEAD, linkando só as ADRs **vigentes**. Os problemas que encontrei foram para a seção de riscos, sem mexer no código (restrição 3).
+7. **ADRs.** Defini a escrita em ordem cronológica, para condizer com a "reconstrução do mistério". Cada ADR teve seus hashs verificados spor script (`git cat-file -e`) e todo caminho citado (`git log main -- <caminho>`).
+8. **Contraprova com o plugin.** Optei por instalar como complemento o plugin `architectural-analyzer` para "confrontar" o relatório dele com o código e com as minhas ADRs.
+9. **Índice.** Como recurso segui a sugestão do Clauade de montar a linha do tempo, o grafo Mermaid e os candidatos descartados. Um script confere que cada seta do Mermaid corresponde a uma relação declarada nos metadados e vice-versa (14 relações, 14 setas).
+10. **HLD.** Foi construído a partir do HEAD, linkando só as ADRs **vigentes**. Os problemas que encontrei foram registrados na seção de riscos, sem mexer no código (restrição 3).
 11. **C4.** Compilei com o `-checkonly` do avaliador (código de saída 0) e renderizei em PNG para conferir a legibilidade.
 12. **README** (este arquivo), por último, a partir do log de erros e das decisões da entrevista.
 
@@ -76,19 +82,17 @@ Apoio sem IA: **Docker** (imagem `eclipse-temurin:21-jre`) para rodar o `plantum
 Com ele defini o método: o enunciado como spec, as restrições como prioridade e a entrevista como forma de trabalho, para a IA não preencher lacunas sozinha.
 
 ```text
-execute a spec `.specs/spec.md` atentando-se para as regras e restrições do desafio.
-faça o processo em formato de entrevista. quaisquer dúvidas ou informações dúbias
-perguntar e não decidir sozinho.
+Execute a spec `context/intent/spec.md` atentando-se para as regras e restrições apontadas.
+Faça o processo em formato de entrevista. Quaisquer dúvidas ou informações dúbias perguntar e não decidir sozinho.
 ```
 
-> O `.specs/spec.md` era uma cópia local do enunciado, mantida fora do versionamento (em `.git/info/exclude`) para não alterar nada fora das pastas permitidas.
+> O `context/intent/spec.md` eram instruções locais estruturadas (famigerado POPAF) dos objetivos do desafio, mantida fora do versionamento (em `.git/info/exclude`) para não alterar nada fora das pastas permitidas.
 
 ### 2. Pedido de uso do plugin (escrito por mim, numa resposta da entrevista)
 
 ```text
-Claude Code, mas gostaria de usar também algum plugin do professor para enriquecer
-a entrega do desafio. talvez pelo menos o `project-analizer@devfullcycle` para usar
-como complemento.
+A ferramenta principal é o Claude Code, mas gostaria de usar também algum plugin do professor para enriquecer
+a entrega do desafio. Vamos usar `project-analizer@devfullcycle` como complemento e cruzar os relatórios dele versus os achados do projeto.
 ```
 
 ### 3. Invocação do `architectural-analyzer` (prompt do plugin, adaptado)
